@@ -1,0 +1,49 @@
+# Asl Minbu portali (Komiljon7Rizayev/SMC_Minbu_portal) yangilansa, shu nusxani ham yangilaydi
+name: Portalni yangilash
+on:
+  schedule:
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/yangilash.yml']
+permissions:
+  contents: write
+  pages: write
+  actions: write
+concurrency: {group: yangilash, cancel-in-progress: false}
+jobs:
+  yangilash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Asl portalni olish
+        run: git clone --quiet --depth 1 https://github.com/Komiljon7Rizayev/SMC_Minbu_portal.git "$RUNNER_TEMP/asl"
+      - name: Fayllar butunligini tekshirish
+        run: |
+          cd "$RUNNER_TEMP/asl"
+          for f in smc_index.html smc_prognoz.html smc_index_flood.html; do
+            test "$(stat -c %s "$f")" -gt 100000 && tail -c 300 "$f" | grep -qi '</html>' || { echo "::error::$f buzuq yoki yo'q, yangilanmadi"; exit 1; }
+          done
+          grep -q smc_minbu_tok smc_index.html || { echo "::error::kirish tartibi o'zgargan, qo'lda ko'rish kerak"; exit 1; }
+      - name: Nusxalash va saqlash
+        id: n
+        run: |
+          rsync -r --no-links --exclude .git --exclude .github --exclude README.md "$RUNNER_TEMP/asl/" ./
+          git add -A
+          if git diff --cached --quiet; then echo "O'zgarish yo'q"; exit 0; fi
+          v=$(git -C "$RUNNER_TEMP/asl" log -1 --format='%h %cs')
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m "Asl portaldan yangilandi: $v"
+          git push -q
+          echo "yangi=1" >> "$GITHUB_OUTPUT"
+      - name: Saytni qayta chiqarish
+        if: steps.n.outputs.yangi == '1'
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Jadval 60 kundan keyin o'chib qolmasligi uchun
+        if: github.event_name == 'schedule'
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/yangilash.yml/enable"
