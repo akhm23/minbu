@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://services.arcgisonline.com https://planetarycomputer.microsoft.com; connect-src https://gis.uzspace.uz https://services.arcgisonline.com https://planetarycomputer.microsoft.com; font-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foydalanilmayotgan yerlar geoportali</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23082029'/><path d='M6 11l9-4 11 3-3 15-13 1z' fill='%23ffd24a'/></svg>">
+<link rel="stylesheet" href="uslub.css">
+<link rel="stylesheet" href="yuz.css">
+<link rel="stylesheet" href="ent.css">
+<script src="sozlama.js"></script>
+<script src="ent.js"></script>
+</head>
+<body>
+<section id="yuz" aria-label="Portal yuzi">
+  <canvas aria-hidden="true"></canvas>
+  <h1>Foydalanilmayotgan yerlar</h1>
+  <p id="yuz-izoh">Buxoro viloyati ekin dalalarining 2019–2026 yillardagi holati</p>
+  <p id="ent-xab" role="alert" hidden></p>
+  <div id="ent-yol" role="dialog" aria-modal="true" aria-labelledby="ent-yol-h" hidden><div class="quti"><h2 id="ent-yol-h"></h2><div id="ent-yol-m"></div><div class="tg"><button id="ent-ha"></button><button id="ent-nus">Linkni nusxalash</button><button id="ent-yop">Yopish</button></div></div></div>
+  <div class="yuz-yil" aria-hidden="true"><div><span id="yuz-fasl">Bahor</span><b id="yuz-yil">2019</b></div><div id="yuz-lenta"><i><u></u></i><i><u></u></i><i><u></u></i><i><u></u></i><i><u></u></i><i><u></u></i><i><u></u></i><i><u></u></i></div><span class="yuz-iz"><i></i>Ekilmagan dala</span></div>
+  <button id="yuz-kir">Kirish <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</section>
+<canvas id="xarita" tabindex="0" aria-label="Xarita"></canvas>
+<header>
+  <a class="nom" href="#/">Foydalanilmayotgan yerlar</a>
+  <button id="qatlam-tug" class="faqat-tor">Qatlamlar</button>
+  <nav id="nav"></nav>
+  <form id="qidir" role="search"><svg class="ic"><use href="#i-qid"/></svg><input id="q" autocomplete="off" placeholder="Viloyat, tuman, dala raqami yoki koordinata" aria-label="Qidirish"><div id="taklif" hidden></div></form>
+</header>
+<aside id="chap" class="p"></aside>
+<aside id="ong" class="p"></aside>
+<section id="vaqt" class="p"></section>
+<div id="asbob" class="p">
+  <button data-a="yaqin" title="Yaqinlashtirish"><svg class="ic"><use href="#i-plus"/></svg></button>
+  <button data-a="uzoq" title="Uzoqlashtirish"><svg class="ic"><use href="#i-minus"/></svg></button>
+  <button data-a="hammasi" title="Butun hududni ko'rsatish"><svg class="ic"><use href="#i-uy"/></svg></button>
+  <button data-a="olcha" title="Masofa va maydonni o'lchash"><svg class="ic"><use href="#i-olcha"/></svg></button>
+  <button data-a="ochir" title="Dalalarni o'chirish" hidden><svg class="ic"><use href="#i-ochir"/></svg></button>
+</div>
+<div id="past"><div id="msh"><span></span><i></i></div><span id="koord" class="b"></span></div>
+<div id="manba"></div>
+<div id="tip" class="p" hidden></div>
+<div id="xabar" class="p" hidden role="status"></div>
+<main id="sahifa" class="p" hidden></main>
+<dialog id="surat"></dialog>
+<dialog id="kirish"></dialog>
+<div id="chop"></div>
+<div id="yuklash"><b>Portal ochilmoqda</b><span id="yuk-foiz">Ma'lumot yuklanmoqda</span></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-qid" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-uy" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-olcha" viewBox="0 0 24 24"><path d="M4 17L17 4l3 3L7 20zM8 13l2 2M11 10l2 2M14 7l2 2"/></symbol>
+<symbol id="i-chap" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-yuk" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-belgi" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+<symbol id="i-qulf" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/></symbol>
+<symbol id="i-ochir" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13M10.5 11v5.5M13.5 11v5.5"/></symbol>
+<symbol id="i-yop" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-erik" viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-5 4v-4H4zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></symbol>
+<symbol id="i-mik" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></symbol>
+<symbol id="i-yubor" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+</defs></svg>
+<script src="yuz.js"></script>
+<script src="xarita.js"></script>
+<script src="sentinel.js"></script>
+<script src="portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+# Asl portal (Umar07022002-spec/Foydalanilmayotgan_yerlar) yangilansa, yerlar/ papkasidagi nusxani ham yangilaydi
+name: Yerlar portalini yangilash
+on:
+  schedule:
+    - cron: '13,33,53 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  actions: write
+concurrency: {group: yangilash-yerlar, cancel-in-progress: false}
+jobs:
+  yangilash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Asl portalni olish
+        run: git clone --quiet --depth 1 https://github.com/Umar07022002-spec/Foydalanilmayotgan_yerlar.git "$RUNNER_TEMP/asl"
+      - name: Fayllar butunligi va xavfsizlik qoidasini tekshirish
+        run: |
+          cd "$RUNNER_TEMP/asl"
+          test "$(stat -c %s portal.js)" -gt 20000 && test "$(stat -c %s xarita.js)" -gt 8000 && test -s ent.js && test -s sozlama.js && tail -c 300 index.html | grep -qi '</html>' || { echo "::error::fayllar buzuq yoki yo'q, yangilanmadi"; exit 1; }
+          grep -q 'SS.ent' ent.js && grep -q 'yuz-kir' index.html && grep -q 'class="nom"' index.html || { echo "::error::kirish tartibi o'zgargan, qo'lda ko'rish kerak"; exit 1; }
+          # sahifa faqat ma'lum manzillarga ulana oladi; bu qator o'zgarsa, nusxa o'zi yangilanmaydi
+          grep -qF "$(grep -oE 'http-equiv="Content-Security-Policy" content="[^"]*"' "$GITHUB_WORKSPACE/yerlar/index.html")" index.html || { echo "::error::ulanish ruxsatlari o'zgargan, qo'lda ko'rish kerak"; exit 1; }
+          grep -q '"portal": "https://gis.uzspace.uz/uzspace"' sozlama.js || { echo "::error::UzSpace manzili o'zgargan"; exit 1; }
+      - name: Nusxalash va saqlash
+        id: n
+        run: |
+          mkdir -p yerlar
+          rsync -r --no-links --exclude .git --exclude .github --exclude README.md "$RUNNER_TEMP/asl/" yerlar/
+          git add -A yerlar
+          if git diff --cached --quiet; then echo "O'zgarish yo'q"; exit 0; fi
+          v=$(git -C "$RUNNER_TEMP/asl" log -1 --format='%h %cs')
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m "Yerlar portali yangilandi: $v"
+          git pull -q --rebase
+          git push -q
+          echo "yangi=1" >> "$GITHUB_OUTPUT"
+      - name: Saytni qayta chiqarish
+        if: steps.n.outputs.yangi == '1'
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Jadval 60 kundan keyin o'chib qolmasligi uchun
+        if: github.event_name == 'schedule'
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/yangilash_yerlar.yml/enable"

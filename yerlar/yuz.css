@@ -1,0 +1,18 @@
+/* Portal yuzi (kirish sahifasi) */
+#yuz{display:none;position:fixed;inset:0;z-index:60;flex-direction:column;align-items:flex-start;padding:9vh 6vw 7vh;background:radial-gradient(90vw 80vh at 56% 60%,#0f373f,#051519);overflow:hidden;transition:opacity .75s .65s}
+.yuz-och #yuz{display:flex}
+#yuz canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#yuz>:not(canvas){position:relative}
+#yuz h1{font-size:clamp(36px,6vw,112px);line-height:1.03;letter-spacing:-.012em;text-shadow:0 1px 18px #071c2699}
+#yuz p{margin-top:20px;max-width:46ch;font-size:clamp(17px,1.25vw,23px);line-height:1.5;color:#cfe0e3;text-wrap:balance;text-shadow:0 1px 18px #071c2699}
+#yuz-kir{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:14px;height:64px;padding:0 44px;border-radius:32px;background:var(--sariq);color:var(--qora);font:600 22px Bahnschrift,'Segoe UI',sans-serif;transition:background .15s}
+#yuz-kir:hover{background:#ffe07d}#yuz-kir:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#yuz-kir svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}#yuz-kir:hover svg{transform:translateX(4px)}
+#yuz>.yuz-yil{position:absolute;right:6vw;bottom:7vh;width:clamp(230px,19vw,360px);font-size:19px}
+.yuz-yil div{display:flex;align-items:baseline;justify-content:space-between}.yuz-yil b{font:600 clamp(44px,4.6vw,86px)/1 Bahnschrift,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}#yuz-fasl{font-size:clamp(19px,1.5vw,28px)}
+.yuz-yil #yuz-lenta{gap:4px;margin:12px 0}#yuz-lenta i{flex:1;height:5px;background:#ffffff33;overflow:hidden}#yuz-lenta u{display:block;height:100%;background:#eef7f8;transform:scaleX(0);transform-origin:0 0}
+.yuz-iz{display:flex;align-items:center;gap:10px;color:#cfe0e3}.yuz-iz i{width:22px;height:15px;border:3px solid var(--sariq);background:#6b6253}
+#yuz>:not(canvas){transition:opacity .45s}#yuz.kirdi{opacity:0;pointer-events:none}#yuz.kirdi>:not(canvas){opacity:0}
+@media(max-width:760px){#yuz>.yuz-yil{left:6vw;width:auto;bottom:calc(7vh + 84px)}}
+@media(max-height:560px){#yuz{padding:6vh 6vw}#yuz h1{font-size:clamp(28px,9vh,60px)}#yuz p{margin-top:8px}#yuz>.yuz-yil{bottom:6vh}#yuz-kir{height:52px}}
+@media print{#yuz{display:none!important}}
