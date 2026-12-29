@@ -52,24 +52,25 @@ async function zip(b) {
   for (let i = d.getUint16(e + 10, true); i--;) { const us = d.getUint16(p + 10, true), hj = d.getUint32(p + 20, true), n = d.getUint16(p + 28, true), j = d.getUint32(p + 42, true), nom = new TextDecoder().decode(u.subarray(p + 46, p + 46 + n)), bo = j + 30 + d.getUint16(j + 26, true) + d.getUint16(j + 28, true), q = u.subarray(bo, bo + hj); L.push([nom, us, q]); p += 46 + n + d.getUint16(p + 30, true) + d.getUint16(p + 32, true); }
   await Promise.all(L.map(async ([nom, us, q]) => { O[nom] = us ? await new Response(new Blob([q]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer() : q.slice().buffer; })); return O;
 }
-const bir = {}, ol = nom => bir[nom] ??= fayl(nom).then(zip).catch(e => { delete bir[nom]; throw e; });
-async function dala(id) {   // dala shakli va NDVI egri chizigʻi, serverdagi hisob bilan bir xil
-  const D = ol.d ??= await ol("Portal_malumoti_dalalar.zip").then(z => ({ n: z["ids.bin"].byteLength / 4, ids: new Int32Array(z["ids.bin"]), bb: new Int32Array(z["bb.bin"]), pts: new Int32Array(z["pts.bin"]), rs: new Int32Array(z["rs.bin"]), fr: new Int32Array(z["fr.bin"]), e: new Int16Array(z["egri.bin"]) }));
+const DZ = {}, bir = {}, ol = nom => bir[nom] ??= fayl(nom).then(zip).catch(e => { delete bir[nom]; throw e; });
+async function dala(v, id) {   // dala shakli va NDVI egri chizigʻi, serverdagi hisob bilan bir xil
+  const D = await (DZ[v] ??= ol(v === "buxoro" ? "Portal_malumoti_dalalar.zip" : `Portal_malumoti_${v}_dalalar.zip`).then(z => ({ n: z["ids.bin"].byteLength / 4, ids: new Int32Array(z["ids.bin"]), bb: new Int32Array(z["bb.bin"]), pts: new Int32Array(z["pts.bin"]), rs: new Int32Array(z["rs.bin"]), fr: new Int32Array(z["fr.bin"]), e: new Int16Array(z["egri.bin"]) })).catch(e => { delete DZ[v]; throw e; }));
   let a = 0, b = D.n - 1; while (a < b) { const m = a + b >> 1; D.ids[m] < id ? a = m + 1 : b = m; } if (D.ids[a] !== id) return null;
   const B = D.bb.subarray(4 * a, 4 * a + 4), x = (B[0] + B[2]) / 2, y = (B[1] + B[3]) / 2, r1 = Math.max(B[2] - B[0], B[3] - B[1], 6000) * .62, r2 = Math.max(r1, 20000);
   const yol = r => { let s = ""; for (let h = D.fr[a]; h < D.fr[a + 1]; h++) { const L = []; for (let k = D.rs[h]; k < D.rs[h + 1]; k++) L.push(((D.pts[2 * k] - x + r) / (2 * r) * 100).toFixed(2) + "," + ((y + r - D.pts[2 * k + 1]) / (2 * r) * 100).toFixed(2)); s += "M" + L.join("L") + "Z"; } return s; };
   return { egri: Array.from({ length: 8 }, (_, t) => Array.from({ length: 17 }, (_, k) => { const v = D.e[(a * 8 + t) * 17 + k]; return v === -32768 ? null : v / 1000; })), yol: yol(r1), syol: yol(r2) };
 }
 /* ---------- portal soʻrovlari ---------- */
+const UMUM = "Portal_malumoti_umumiy_v2.zip", VIL = v => !!E.fayllar[`Portal_malumoti_${v}.zip`];   // viloyat fayli roʻyxatda boʻlsa, u sahifada bor
 const js = (q, kod = 200) => new Response(JSON.stringify(q), { status: kod, headers: { "Content-Type": "application/json" } });
 async function javob(u) {
-  const p = u.split("?")[0].split("/").filter(Boolean), bosh = async n => { const z = await ol("Portal_malumoti_asosiy.zip"); return z[n] ? new Response(z[n]) : js(null, 404); };
-  if (p[0] === "malumot") return bosh(p.at(-1)); if (p[0] === "umumiy") return bosh("umumiy.json"); if (p[0] === "yillik") return bosh(`yillik_${p[1]}.json`); if (p[0] === "ochirilgan") return js({ ids: [] });
-  if (p[0] === "dala") { const q = await dala(+p[2]); return js(q, q ? 200 : 404); } if (p[0] === "men") { await kut; return js({ kim: T?.kim || "", bor: true }); } if (p[0] === "chiqish") { chiq(); return js({ kim: null }); } return js(null, 404);
+  const p = u.split("?")[0].split("/").filter(Boolean), bosh = async (n, f = UMUM) => { const z = await ol(f); return z[n] ? new Response(z[n]) : js(null, 404); };
+  if (p[0] === "malumot") return p.length === 2 ? bosh(p[1]) : VIL(p[1]) ? bosh(p[2], `Portal_malumoti_${p[1]}.zip`) : js(null, 404); if (p[0] === "umumiy") return bosh("umumiy.json"); if (p[0] === "yillik") return bosh(`yillik_${p[1]}.json`); if (p[0] === "ochirilgan") return js({ ids: [] });
+  if (p[0] === "dala") { const q = VIL(p[1]) ? await dala(p[1], +p[2]) : null; return js(q, q ? 200 : 404); } if (p[0] === "men") { await kut; return js({ kim: T?.kim || "", bor: true }); } if (p[0] === "chiqish") { chiq(); return js({ kim: null }); } return js(null, 404);
 }
 window.fetch = (u, o) => typeof u === "string" && /^\/(?!\/)/.test(u) ? javob(u) : fetch0(u, o);
 /* ---------- yuklab olish ---------- */
-const NOM = u => { const p = u.split("/").filter(Boolean), d = (p[2] || "").split("-"); if (p[0] === "fayl") return { tumanlar: "Buxoro_tumanlar_2026.csv", maydonlar: "Buxoro_maydonlar_2026.csv", xarita: "Buxoro_xarita_2026.png" }[p[2]]; return `Buxoro_foydalanilmagan_yerlar_${d[0]}${d[1] ? `_oxirgi_${d[1]}_yil` : ""}${p[0] === "shp" ? "_shp.zip" : ".xlsx"}`; };
+const NOM = u => { const p = u.split("/").filter(Boolean), d = (p[2] || "").split("-"), v = p[1] === "respublika" ? "Ozbekiston" : p[1][0].toUpperCase() + p[1].slice(1); if (p[0] === "fayl") return `${v}_${p[2]}_2026.${p[2] === "xarita" ? "png" : "csv"}`; return `${v}_foydalanilmagan_yerlar_${d[0]}${d[1] ? `_oxirgi_${d[1]}_yil` : ""}${p[0] === "shp" ? "_shp.zip" : ".xlsx"}`; };
 const xabar = t => { const e = $("#xabar"); e.textContent = t; e.hidden = false; clearTimeout(xabar.t); xabar.t = setTimeout(() => e.hidden = true, 6000); };
 const YUK = /^\/(excel|shp|fayl)\//, bos0 = HTMLAnchorElement.prototype.click;
 async function yukla(u) { const n = NOM(u); try { const b = await fayl(n), a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([b])); a.download = n; bos0.call(a); setTimeout(() => URL.revokeObjectURL(a.href), 20000); } catch (e) { if (T) xabar(e.kod === 403 || e.kod === 400 ? "Bu faylga ruxsatingiz yoʻq. Portal egasidan soʻrang." : "Fayl yuklanmadi. Internetni tekshirib, qayta urining."); } }
